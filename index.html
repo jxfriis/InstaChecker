@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="da" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InstaCheck</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<style>
+:root{--ig1:#f58529;--ig2:#dd2a7b;--ig3:#8134af;}
+[data-theme="dark"]{
+  --bg:#080810;--border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.12);--border3:rgba(255,255,255,0.18);
+  --text:#eeeef5;--muted:#6b6b85;--faint:#2e2e42;
+  --glass-bg:rgba(255,255,255,0.025);--glass-line:rgba(255,255,255,0.08);
+  --ta-bg:rgba(0,0,0,0.3);--row-bg:rgba(255,255,255,0.02);--row-hover:rgba(255,255,255,0.05);
+  --pill-bg:rgba(255,255,255,0.03);--act-bg:rgba(255,255,255,0.03);--act-hover:rgba(255,255,255,0.06);
+  --icon-hover:rgba(255,255,255,0.07);--fc-bg:rgba(0,0,0,0.4);--fc-row-bg:rgba(255,255,255,0.02);
+  --toast-bg:rgba(20,20,30,0.97);
+  --wl-bg:rgba(245,133,41,0.07);--wl-border:rgba(245,133,41,0.2);--wl-text:#f58529;
+  --skip-bg:rgba(255,80,80,0.07);--skip-border:rgba(255,80,80,0.2);--skip-text:rgba(255,120,120,0.9);
+  --watch-bg:rgba(81,140,212,0.07);--watch-border:rgba(81,140,212,0.2);--watch-text:rgba(120,180,255,0.9);
+  --modal-bg:rgba(10,10,20,0.85);--modal-card:rgba(18,18,30,0.98);
+  --glow1:rgba(129,52,175,0.18);--glow2:rgba(221,42,123,0.1);--glow3:rgba(81,91,212,0.12);
+}
+[data-theme="light"]{
+  --bg:#f5f4f0;--border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.14);--border3:rgba(0,0,0,0.22);
+  --text:#1a1a28;--muted:#7a7a95;--faint:#c8c8d8;
+  --glass-bg:rgba(255,255,255,0.7);--glass-line:rgba(255,255,255,0.9);
+  --ta-bg:rgba(255,255,255,0.8);--row-bg:rgba(255,255,255,0.6);--row-hover:rgba(255,255,255,0.9);
+  --pill-bg:rgba(0,0,0,0.04);--act-bg:rgba(0,0,0,0.04);--act-hover:rgba(0,0,0,0.08);
+  --icon-hover:rgba(0,0,0,0.07);--fc-bg:rgba(255,255,255,0.9);--fc-row-bg:rgba(255,255,255,0.5);
+  --toast-bg:rgba(255,254,250,0.98);
+  --wl-bg:rgba(245,133,41,0.08);--wl-border:rgba(245,133,41,0.25);--wl-text:rgba(200,90,10,0.95);
+  --skip-bg:rgba(255,80,80,0.07);--skip-border:rgba(255,80,80,0.25);--skip-text:rgba(200,50,50,0.9);
+  --watch-bg:rgba(81,140,212,0.08);--watch-border:rgba(81,140,212,0.25);--watch-text:rgba(40,100,180,0.95);
+  --modal-bg:rgba(0,0,0,0.4);--modal-card:rgba(250,249,246,0.99);
+  --glow1:rgba(129,52,175,0.07);--glow2:rgba(221,42,123,0.05);--glow3:rgba(81,91,212,0.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;transition:background 0.25s,color 0.25s}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 1rem 5rem;position:relative}
+body::before{content:'';position:fixed;top:-200px;left:50%;transform:translateX(-50%);width:700px;height:500px;background:radial-gradient(ellipse,var(--glow1) 0%,var(--glow2) 40%,transparent 70%);pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;bottom:-100px;right:-100px;width:400px;height:400px;background:radial-gradient(ellipse,var(--glow3) 0%,transparent 70%);pointer-events:none;z-index:0}
+nav{width:100%;max-width:820px;display:flex;align-items:center;justify-content:space-between;padding:1.8rem 0 2rem;position:relative;z-index:1}
+.logo{font-size:20px;font-weight:800;background:linear-gradient(90deg,var(--ig1),var(--ig2),var(--ig3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-right{display:flex;align-items:center;gap:8px}
+.theme-btn{width:36px;height:36px;border:1px solid var(--border2);border-radius:50%;background:var(--pill-bg);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all 0.15s}
+.theme-btn:hover{border-color:var(--border3);background:var(--act-hover);color:var(--text)}
+.pill-btn{font-size:11px;font-weight:700;padding:5px 13px;border:1px solid var(--border2);border-radius:20px;background:var(--pill-bg);color:var(--muted);cursor:pointer;transition:all 0.15s;letter-spacing:0.05em;font-family:'Syne',sans-serif}
+.pill-btn:hover{border-color:var(--border3);color:var(--text);background:var(--act-hover)}
+/* Settings toggle pill */
+.setting-pill{display:flex;align-items:center;gap:7px;padding:5px 12px;border:1px solid var(--border2);border-radius:20px;background:var(--pill-bg);cursor:pointer;font-size:11px;font-weight:700;color:var(--muted);transition:all 0.15s;font-family:'Syne',sans-serif;user-select:none}
+.setting-pill:hover{border-color:var(--border3);color:var(--text);background:var(--act-hover)}
+.setting-pill.active{border-color:rgba(81,91,212,0.4);background:rgba(81,91,212,0.1);color:#8a94e8}
+.toggle-dot{width:28px;height:16px;border-radius:8px;background:var(--faint);position:relative;transition:background 0.2s;flex-shrink:0}
+.toggle-dot::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform 0.2s,background 0.2s}
+.setting-pill.active .toggle-dot{background:#515bd4}
+.setting-pill.active .toggle-dot::after{transform:translateX(12px)}
+.main{width:100%;max-width:820px;position:relative;z-index:1}
+.hero{margin-bottom:2rem}
+.hero h1{font-size:clamp(28px,6vw,44px);font-weight:800;letter-spacing:-1.5px;line-height:1.05;margin-bottom:10px}
+.hero h1 span{background:linear-gradient(135deg,var(--ig1),var(--ig2),var(--ig3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:14px;color:var(--muted);line-height:1.6}
+.glass{background:var(--glass-bg);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:10px;position:relative;overflow:hidden;transition:background 0.25s,border-color 0.25s}
+.glass::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--glass-line),transparent);opacity:0.5}
+.section-label{font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.ta-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ta-wrap label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;letter-spacing:0.04em}
+textarea{width:100%;height:110px;resize:none;background:var(--ta-bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:'DM Mono',monospace;font-size:11px;line-height:1.65;outline:none;transition:border-color 0.2s,box-shadow 0.2s}
+textarea:focus{border-color:rgba(221,42,123,0.4);box-shadow:0 0 0 3px rgba(221,42,123,0.07)}
+textarea::placeholder{color:var(--faint)}
+.count-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:17px;padding:0 5px;background:var(--faint);border-radius:10px;font-size:10px;font-weight:700;color:var(--muted);margin-left:5px;transition:all 0.3s;font-family:'DM Mono',monospace;vertical-align:middle}
+.count-badge.live{background:rgba(221,42,123,0.2);color:var(--ig2)}
+.upload-strip{display:flex;align-items:center;gap:12px;margin-top:12px}
+.hr-line{flex:1;height:1px;background:var(--border)}
+.hr-txt{font-size:11px;color:var(--faint);font-weight:500;white-space:nowrap}
+.upload-label{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:1px solid var(--border2);border-radius:20px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;transition:all 0.15s;font-family:'Syne',sans-serif}
+.upload-label:hover{border-color:var(--border3);color:var(--text);background:var(--act-hover)}
+.run-btn{width:100%;padding:15px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--ig1),var(--ig2) 50%,var(--ig3));color:#fff;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:opacity 0.15s,transform 0.1s;margin-bottom:10px}
+.run-btn:hover{opacity:0.88}
+.run-btn:active{transform:scale(0.99)}
+.results{display:none;animation:fadeUp 0.35s cubic-bezier(0.22,1,0.36,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+/* Stats — 6 cards */
+.stats-row{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:10px}
+.stat-card{background:var(--glass-bg);border:1px solid var(--border);border-radius:10px;padding:10px 6px;text-align:center;position:relative;overflow:hidden;transition:border-color 0.2s,background 0.25s}
+.stat-card.hl::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--ig1),var(--ig2))}
+.stat-card.wl-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#f58529,#ffd166)}
+.stat-card.skip-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,rgba(255,80,80,0.8),rgba(255,140,140,0.5))}
+.stat-card.watch-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#518cd4,#8ab4ff)}
+.stat-n{font-size:18px;font-weight:800;letter-spacing:-1px;line-height:1}
+.stat-n.grad{background:linear-gradient(135deg,var(--ig1),var(--ig2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-n.wl-grad{background:linear-gradient(135deg,#f58529,#ffd166);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-n.skip-grad{color:var(--skip-text)}
+.stat-n.watch-grad{color:var(--watch-text)}
+.stat-l{font-size:8px;color:var(--muted);margin-top:4px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase}
+.prog-wrap{height:2px;background:var(--faint);border-radius:2px;overflow:hidden;margin-bottom:6px}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--ig1),var(--ig2),var(--ig3));border-radius:2px;transition:width 0.5s cubic-bezier(0.22,1,0.36,1)}
+.prog-pct{font-size:10px;color:var(--muted);text-align:right;margin-bottom:10px;font-family:'DM Mono',monospace}
+.controls{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.filter-btn{padding:5px 11px;border:1px solid var(--border);border-radius:20px;font-size:11px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;background:transparent;color:var(--muted);transition:all 0.15s;white-space:nowrap}
+.filter-btn:hover{border-color:var(--border2);color:var(--text)}
+.filter-btn.on{background:var(--act-hover);border-color:var(--border3);color:var(--text)}
+.filter-btn.wl-filter.on{background:var(--wl-bg);border-color:var(--wl-border);color:var(--wl-text)}
+.filter-btn.skip-filter.on{background:var(--skip-bg);border-color:var(--skip-border);color:var(--skip-text)}
+.filter-btn.watch-filter.on{background:var(--watch-bg);border-color:var(--watch-border);color:var(--watch-text)}
+.search-box{margin-left:auto;display:flex;align-items:center;gap:7px;padding:5px 12px;background:var(--ta-bg);border:1px solid var(--border);border-radius:20px;transition:border-color 0.2s}
+.search-box:focus-within{border-color:var(--border2)}
+.search-box svg{color:var(--muted);flex-shrink:0}
+.search-in{background:none;border:none;outline:none;font-size:12px;font-family:'Syne',sans-serif;color:var(--text);width:110px}
+.search-in::placeholder{color:var(--faint)}
+.sort-row{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.sort-lbl{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:0.07em;text-transform:uppercase}
+.sort-btn{padding:3px 10px;border:1px solid var(--border);border-radius:20px;font-size:10px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;background:transparent;color:var(--muted);transition:all 0.15s}
+.sort-btn:hover,.sort-btn.on{border-color:var(--border2);color:var(--text);background:var(--act-hover)}
+.list-wrap{max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.list-wrap::-webkit-scrollbar{width:3px}
+.list-wrap::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+/* User row */
+.user-row{display:flex;align-items:center;gap:9px;padding:9px 13px;background:var(--row-bg);border:1px solid var(--border);border-radius:10px;transition:all 0.2s}
+.user-row:hover{background:var(--row-hover);border-color:var(--border2);transform:translateX(2px)}
+.user-row.done{opacity:0.28;transform:none}
+.user-row.done .uname{text-decoration:line-through;text-decoration-color:var(--muted)}
+.user-row.whitelisted{background:var(--wl-bg);border-color:var(--wl-border)}
+.user-row.skipped{background:var(--skip-bg);border-color:var(--skip-border);opacity:0.65}
+.user-row.skipped .uname{text-decoration:line-through;text-decoration-color:var(--skip-text);color:var(--skip-text)}
+.user-row.watched{background:var(--watch-bg);border-color:var(--watch-border)}
+.user-row.watched.done{opacity:0.5}
+.user-row.in-folder{border-left:3px solid rgba(81,91,212,0.6)}
+.user-idx{font-family:'DM Mono',monospace;font-size:10px;color:var(--faint);min-width:22px}
+.avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--ig1),var(--ig3));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;text-transform:uppercase}
+.avatar.wl-av{background:linear-gradient(135deg,#f58529,#ffd166)}
+.avatar.fd-av{background:linear-gradient(135deg,#515bd4,#8134af)}
+.avatar.skip-av{background:linear-gradient(135deg,rgba(255,80,80,0.6),rgba(255,140,140,0.4))}
+.avatar.watch-av{background:linear-gradient(135deg,#518cd4,#8ab4ff)}
+.uname{flex:1;font-family:'DM Mono',monospace;font-size:12px;color:var(--text);font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag-row{display:flex;gap:3px;align-items:center;flex-shrink:0;flex-wrap:nowrap}
+.badge{font-size:9px;font-weight:700;letter-spacing:0.05em;border-radius:10px;padding:2px 6px;text-transform:uppercase;white-space:nowrap}
+.wl-badge{color:var(--wl-text);background:var(--wl-bg);border:1px solid var(--wl-border)}
+.skip-badge{color:var(--skip-text);background:var(--skip-bg);border:1px solid var(--skip-border)}
+.watch-badge{color:var(--watch-text);background:var(--watch-bg);border:1px solid var(--watch-border)}
+.folder-badge{color:#8a94e8;background:rgba(81,91,212,0.1);border:1px solid rgba(81,91,212,0.25);max-width:80px;overflow:hidden;text-overflow:ellipsis}
+.row-actions{display:flex;gap:3px;opacity:0;transition:opacity 0.15s;flex-shrink:0}
+.user-row:hover .row-actions{opacity:1}
+.cb{width:20px;height:20px;accent-color:var(--ig2);cursor:pointer;flex-shrink:0;order:99}
+.icon-btn{background:none;border:1px solid var(--border);cursor:pointer;padding:6px;border-radius:8px;display:flex;align-items:center;color:var(--muted);transition:all 0.12s}
+.icon-btn:hover{color:var(--text);background:var(--icon-hover);border-color:var(--border2)}
+.icon-btn svg{width:15px;height:15px}
+.icon-btn.wl-on{color:#f58529;border-color:var(--wl-border);background:var(--wl-bg)}
+.icon-btn.skip-on{color:var(--skip-text);border-color:var(--skip-border);background:var(--skip-bg)}
+.icon-btn.watch-on{color:var(--watch-text);border-color:var(--watch-border);background:var(--watch-bg)}
+/* Folder strip */
+.fd-strip{display:flex;gap:4px;align-items:center;flex-shrink:0}
+.fd-quick{padding:3px 9px;border:1px solid rgba(81,91,212,0.25);border-radius:20px;font-size:10px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;background:rgba(81,91,212,0.07);color:#8a94e8;transition:all 0.15s;white-space:nowrap}
+.fd-quick:hover{background:rgba(81,91,212,0.14);border-color:rgba(81,91,212,0.4)}
+.fd-remove{padding:3px 9px;border:1px solid var(--skip-border);border-radius:20px;font-size:10px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;background:var(--skip-bg);color:var(--skip-text);transition:all 0.15s;white-space:nowrap}
+.fd-remove:hover{background:rgba(255,80,80,0.14);border-color:rgba(255,80,80,0.4)}
+.fd-new{padding:3px 9px;border:1px dashed rgba(81,91,212,0.25);border-radius:20px;font-size:10px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;background:transparent;color:var(--muted);transition:all 0.15s;white-space:nowrap}
+.fd-new:hover{border-color:rgba(81,91,212,0.4);color:#8a94e8}
+/* Bottom */
+.fc-row{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--fc-row-bg);border:1px solid var(--border);border-radius:10px;margin-top:10px}
+.fc-row label{font-size:11px;color:var(--muted);flex:1;font-weight:700;letter-spacing:0.04em}
+.fc-in{background:var(--fc-bg);border:1px solid var(--border2);border-radius:7px;padding:5px 10px;font-size:12px;font-family:'DM Mono',monospace;color:var(--text);outline:none;width:80px;text-align:right;transition:border-color 0.15s}
+.fc-in:focus{border-color:rgba(221,42,123,0.4)}
+.action-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.act-btn{flex:1;min-width:80px;padding:11px 8px;border:1px solid var(--border2);border-radius:10px;background:var(--act-bg);color:var(--muted);font-family:'Syne',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.15s;white-space:nowrap}
+.act-btn:hover{border-color:var(--border3);color:var(--text);background:var(--act-hover)}
+.act-btn.primary{background:var(--text);color:var(--bg);border-color:transparent}
+.act-btn.primary:hover{opacity:0.88}
+.act-btn.danger{border-color:rgba(255,80,80,0.2);color:rgba(255,100,100,0.5)}
+.act-btn.danger:hover{border-color:rgba(255,80,80,0.4);color:rgba(255,110,110,0.9);background:rgba(255,50,50,0.06)}
+.export-wrap{position:relative;flex:1;min-width:80px}
+.export-drop{position:absolute;bottom:calc(100% + 6px);left:0;min-width:100%;background:var(--toast-bg);border:1px solid var(--border2);border-radius:10px;overflow:hidden;display:none;z-index:50;backdrop-filter:blur(20px)}
+.export-drop.open{display:block}
+.exp-opt{display:block;width:100%;padding:10px 14px;background:none;border:none;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;text-align:left;transition:all 0.12s;white-space:nowrap}
+.exp-opt:hover{color:var(--text);background:var(--act-hover)}
+.exp-opt+.exp-opt{border-top:1px solid var(--border)}
+.re-scan{font-size:11px;color:var(--muted);text-align:center;margin-top:10px;cursor:pointer;transition:color 0.15s;font-weight:700;letter-spacing:0.05em}
+.re-scan:hover{color:var(--text)}
+.empty-state{text-align:center;padding:2.5rem 1rem}
+.empty-icon{font-size:36px;margin-bottom:10px}
+.empty-title{font-size:16px;font-weight:700;margin-bottom:6px}
+.empty-sub{font-size:13px;color:var(--muted)}
+/* Skip tooltip */
+.skip-tooltip{position:relative;display:inline-flex}
+.skip-tooltip .tt{position:absolute;bottom:calc(100% + 8px);right:0;background:var(--toast-bg);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;font-size:11px;font-weight:500;color:var(--text);pointer-events:none;opacity:0;transform:translateY(4px);transition:all 0.18s;z-index:100;backdrop-filter:blur(16px);min-width:200px;text-align:left;line-height:1.5}
+.skip-tooltip .tt::after{content:'';position:absolute;top:100%;right:12px;border:5px solid transparent;border-top-color:var(--border2)}
+.skip-tooltip:hover .tt{opacity:1;transform:translateY(0)}
+/* Toast */
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--toast-bg);backdrop-filter:blur(20px);border:1px solid var(--border2);color:var(--text);padding:10px 22px;border-radius:20px;font-size:12px;font-weight:700;pointer-events:none;opacity:0;transition:all 0.28s cubic-bezier(0.22,1,0.36,1);white-space:nowrap;z-index:999;letter-spacing:0.03em;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast .toast-sub{font-size:10px;font-weight:500;color:var(--muted);margin-top:2px}
+/* Folder picker modal */
+.nf-modal{position:fixed;inset:0;background:var(--modal-bg);backdrop-filter:blur(8px);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity 0.2s}
+.nf-modal.open{opacity:1;pointer-events:all}
+.nf-card{background:var(--modal-card);border:1px solid var(--border2);border-radius:16px;padding:1.5rem;width:100%;max-width:380px;transform:scale(0.95) translateY(10px);transition:transform 0.25s cubic-bezier(0.22,1,0.36,1)}
+.nf-modal.open .nf-card{transform:scale(1) translateY(0)}
+.nf-title{font-size:16px;font-weight:800;margin-bottom:3px;letter-spacing:-0.3px}
+.nf-sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+.nf-section-lbl{font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.nf-existing{display:flex;flex-direction:column;gap:5px;max-height:160px;overflow-y:auto;margin-bottom:12px}
+.nf-existing:empty{display:none}
+.nf-existing::-webkit-scrollbar{width:3px}
+.nf-existing::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.nf-folder-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all 0.15s;background:var(--row-bg)}
+.nf-folder-row:hover{border-color:rgba(81,91,212,0.35);background:rgba(81,91,212,0.06)}
+.nf-folder-row.selected{border-color:rgba(81,91,212,0.55);background:rgba(81,91,212,0.12)}
+.nf-folder-icon{font-size:14px}
+.nf-folder-name{flex:1;font-size:13px;font-weight:700;color:var(--text)}
+.nf-folder-count{font-size:10px;font-family:'DM Mono',monospace;color:var(--muted)}
+.nf-divider{height:1px;background:var(--border);margin:12px 0;display:flex;align-items:center;justify-content:center;position:relative}
+.nf-divider span{position:absolute;background:var(--modal-card);padding:0 8px;font-size:10px;font-weight:700;color:var(--faint);letter-spacing:0.06em;text-transform:uppercase}
+.nf-input{width:100%;background:var(--ta-bg);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;font-size:13px;font-family:'Syne',sans-serif;font-weight:700;color:var(--text);outline:none;transition:border-color 0.2s;margin-bottom:12px}
+.nf-input:focus{border-color:rgba(81,91,212,0.5);box-shadow:0 0 0 3px rgba(81,91,212,0.08)}
+.nf-input::placeholder{color:var(--faint);font-weight:400}
+.nf-actions{display:flex;gap:8px}
+.nf-btn{flex:1;padding:10px;border:1px solid var(--border2);border-radius:10px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.15s;background:var(--act-bg);color:var(--muted)}
+.nf-btn:hover{border-color:var(--border3);color:var(--text);background:var(--act-hover)}
+.nf-btn.confirm{background:linear-gradient(135deg,#515bd4,#8134af);color:#fff;border-color:transparent}
+.nf-btn.confirm:hover{opacity:0.88}
+/* Folder panel */
+.folder-panel{background:var(--glass-bg);border:1px solid var(--border);border-radius:14px;padding:1.2rem 1.5rem;margin-bottom:10px}
+.folder-panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.folder-panel-title{font-size:11px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:var(--muted)}
+.folder-chips{display:flex;gap:6px;flex-wrap:wrap}
+.folder-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border:1px solid rgba(81,91,212,0.25);border-radius:20px;font-size:11px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;background:rgba(81,91,212,0.07);color:#8a94e8;transition:all 0.15s}
+.folder-chip:hover{background:rgba(81,91,212,0.14);border-color:rgba(81,91,212,0.4)}
+.folder-chip.active-chip{background:rgba(81,91,212,0.2);border-color:rgba(81,91,212,0.5)}
+.folder-chip-count{font-size:10px;font-family:'DM Mono',monospace;opacity:0.7}
+/* Watch panel */
+.watch-panel{background:var(--watch-bg);border:1px solid var(--watch-border);border-radius:14px;padding:1.2rem 1.5rem;margin-bottom:10px}
+.watch-panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.watch-panel-title{font-size:11px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:var(--watch-text)}
+.watch-panel-sub{font-size:11px;color:var(--muted);margin-bottom:10px}
+.watch-list{display:flex;flex-direction:column;gap:4px;max-height:200px;overflow-y:auto}
+.watch-list::-webkit-scrollbar{width:3px}
+.watch-list::-webkit-scrollbar-thumb{background:var(--watch-border);border-radius:3px}
+.watch-row{display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(81,140,212,0.05);border:1px solid var(--watch-border);border-radius:10px}
+.watch-row .wname{flex:1;font-family:'DM Mono',monospace;font-size:12px;color:var(--text)}
+.watch-row .wdate{font-size:10px;font-family:'DM Mono',monospace;color:var(--muted)}
+.watch-unwatch{background:none;border:1px solid var(--watch-border);border-radius:7px;cursor:pointer;padding:4px 8px;font-size:10px;font-weight:700;font-family:'Syne',sans-serif;color:var(--watch-text);transition:all 0.12s}
+.watch-unwatch:hover{background:var(--watch-bg);border-color:var(--watch-text)}
+@media(max-width:600px){.ta-grid{grid-template-columns:1fr}.stats-row{grid-template-columns:repeat(3,1fr)}.hero h1{font-size:26px}.row-actions{opacity:1}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">InstaCheck</div>
+  <div class="nav-right">
+    <button class="theme-btn" id="themeBtn">🌙</button>
+    <button class="pill-btn" id="langBtn">EN</button>
+    <button class="setting-pill" id="autoWLToggle" title="Tilføj automatisk til whitelist når man tilføjer til mappe">
+      <div class="toggle-dot"></div>
+      <span id="autoWLLabel">Mappe → WL</span>
+    </button>
+  </div>
+</nav>
+<div class="main">
+  <div class="hero">
+    <h1>Find dem der<br><span>ikke følger tilbage</span></h1>
+    <p id="heroSub">Indsæt dine lister — vi finder dem på et sekund.</p>
+  </div>
+  <div class="glass">
+    <div class="section-label">Dine lister</div>
+    <div class="ta-grid">
+      <div class="ta-wrap">
+        <label id="lbl1">Dem du følger <span class="count-badge" id="followingCount">0</span></label>
+        <textarea id="followingTA" placeholder="brugernavn&#10;brugernavn&#10;..."></textarea>
+      </div>
+      <div class="ta-wrap">
+        <label id="lbl2">Dem der følger dig <span class="count-badge" id="followersCount">0</span></label>
+        <textarea id="followersTA" placeholder="brugernavn&#10;brugernavn&#10;..."></textarea>
+      </div>
+    </div>
+    <div class="upload-strip">
+      <div class="hr-line"></div>
+      <span class="hr-txt" id="orTxt">eller upload liste</span>
+      <div class="hr-line"></div>
+      <label class="upload-label" for="fileIn">
+        <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 11V3M4 6l4-4 4 4"/><path d="M2 13h12" stroke-linecap="round"/></svg>
+        <span id="uploadTxt">.txt-fil</span>
+      </label>
+      <input type="file" accept=".txt" id="fileIn" style="display:none">
+    </div>
+  </div>
+  <button class="run-btn" id="runBtn">Analysér nu →</button>
+  <div class="results" id="results"></div>
+</div>
+
+<!-- Folder picker modal -->
+<div class="nf-modal" id="nfModal">
+  <div class="nf-card">
+    <div class="nf-title" id="nfTitle">Mappe</div>
+    <div class="nf-sub" id="nfSub"></div>
+    <div id="nfExistingWrap">
+      <div class="nf-section-lbl" id="nfExistingLbl">Eksisterende mapper</div>
+      <div class="nf-existing" id="nfExisting"></div>
+      <div class="nf-divider"><span id="nfOrTxt">eller opret ny</span></div>
+    </div>
+    <div class="nf-section-lbl" id="nfNewLbl">Ny mappe</div>
+    <input class="nf-input" id="nfInput" placeholder="Mappenavn..." maxlength="30" autocomplete="off">
+    <div class="nf-actions">
+      <button class="nf-btn" id="nfCancel">Annuller</button>
+      <button class="nf-btn confirm" id="nfConfirm">Tilføj</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"><div id="toastMsg"></div><div class="toast-sub" id="toastSub"></div></div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let lang='da', theme='dark';
+let autoWLOnFolder=false; // setting: auto-whitelist when added to folder
+let unfollowers=[], checked=new Set(), whitelisted=new Set(), skipped=new Set(), watched=new Map(); // watched: username → {date}
+let folders=new Map();
+let lastUsedFolder=null;
+let filterMode='all', sortMode='az', searchQ='', followCount='';
+let activeFolderFilter=null;
+let pendingFolderUser=null;
+let nfSelectedFolder=null;
+
+// ── Date helper ────────────────────────────────────────────────────────────
+function todayStr(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function todayFileStr(){
+  const d=new Date();
+  const months=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+  return lang==='da'
+    ?`InstaCheck ${d.getDate()}. ${months[d.getMonth()]} ${d.getFullYear()}`
+    :`InstaCheck ${d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}`;
+}
+
+// ── Translations ───────────────────────────────────────────────────────────
+const T_DA={
+  heroSub:'Indsæt dine lister — vi finder dem på et sekund.',
+  lbl1:'Dem du følger',lbl2:'Dem der følger dig',
+  or:'eller upload liste',upload:'.txt-fil',run:'Analysér nu →',
+  statAll:'Total',statDone:'Unfollowed',statLeft:'Tilbage',statWL:'Whitelist',statSkip:'Springer over',statWatch:'Overvåget',
+  filterAll:'Alle',filterPending:'Mangler',filterDone:'Unfollowed',filterWL:'⭐ Whitelist',filterSkip:'⚠ Skip',filterWatch:'👁 Overvågning',
+  search:'Søg...',sortLbl:'Sortér:',sortAZ:'A–Z',sortZA:'Z–A',sortPending:'Mangler først',
+  followLbl:'Antal du følger nu (valgfrit):',
+  copyAll:'Kopiér resterende',clearDone:'Nulstil',
+  exportAll:'Alle resterende (inkl. whitelist)',exportNoWL:'Uden whitelist',
+  copied:'Kopieret ✓',listCopied:'Liste kopieret ✓',exported:'Downloadet ✓',
+  open:'Åbn på Instagram',copy:'Kopiér brugernavn',
+  wlAdd:'Tilføj til whitelist',wlRemove:'Fjern fra whitelist',
+  skipAdd:'Spring over (ugyldigt navn?)',skipRemove:'Fjern "spring over"',
+  skipTooltip:'Spring over — dette navn ser forkert ud.\nPersonen eksporteres/kopieres aldrig.',
+  watchAdd:'Tilføj til overvågning',watchRemove:'Fjern fra overvågning',
+  watchTooltip:'Overvågning — behold brugernavnet selv\nnår du unfollower. Vises altid i overvågningslisten.',
+  folderQuick:'+ Tilføj til',folderNew:'+ Ny mappe',
+  noResults:'Alle du følger, følger dig tilbage',noResultsSub:"Feed'et er clean — fedt!",
+  noMatch:'Ingen resultater',rescanTxt:'← Lav ny søgning',
+  foldersLabel:'Mapper',watchPanelTitle:'Overvågningsliste',watchPanelSub:'Disse er unfollowed men du beholder brugernavnet.',
+  nfTitle:'Vælg eller opret mappe',nfExistingLbl:'Eksisterende mapper',nfOrTxt:'eller opret ny',nfNewLbl:'Ny mappe',
+  nfCancel:'Annuller',nfConfirm:'Tilføj',nfPlaceholder:'Ny mappenavn...',
+  addedToFolder:'Tilføjet til mappe',removedFromFolder:'Fjernet fra mappe',folderCreated:'Mappe oprettet',
+  milestone:'🎉 Nyt milepæl!',mileSub:'Du følger nu under',
+  autoWLLabel:'Mappe → WL',autoWLOn:'Mappe → WL til',autoWLOff:'Mappe → WL fra',
+  watchUnwatch:'Fjern',
+};
+const T_EN={
+  heroSub:'Paste your lists — we find them in a second.',
+  lbl1:'Users you follow',lbl2:'Users who follow you',
+  or:'or upload list',upload:'.txt file',run:'Analyse now →',
+  statAll:'Total',statDone:'Unfollowed',statLeft:'Remaining',statWL:'Whitelist',statSkip:'Skipped',statWatch:'Watched',
+  filterAll:'All',filterPending:'Pending',filterDone:'Unfollowed',filterWL:'⭐ Whitelist',filterSkip:'⚠ Skip',filterWatch:'👁 Watching',
+  search:'Search...',sortLbl:'Sort:',sortAZ:'A–Z',sortZA:'Z–A',sortPending:'Pending first',
+  followLbl:'How many you follow now (optional):',
+  copyAll:'Copy remaining',clearDone:'Reset',
+  exportAll:'All remaining (incl. whitelist)',exportNoWL:'Without whitelist',
+  copied:'Copied ✓',listCopied:'List copied ✓',exported:'Downloaded ✓',
+  open:'Open on Instagram',copy:'Copy username',
+  wlAdd:'Add to whitelist',wlRemove:'Remove from whitelist',
+  skipAdd:'Skip (invalid name?)',skipRemove:'Remove skip',
+  skipTooltip:'Skip — this name looks incorrect.\nWill never be exported or copied.',
+  watchAdd:'Add to watch list',watchRemove:'Remove from watch list',
+  watchTooltip:'Watch — keep this username even after\nunfollowing. Always visible in the watch list.',
+  folderQuick:'+ Add to',folderNew:'+ New folder',
+  noResults:'Everyone you follow follows you back',noResultsSub:'Your feed is clean — nice work!',
+  noMatch:'No results',rescanTxt:'← New search',
+  foldersLabel:'Folders',watchPanelTitle:'Watch list',watchPanelSub:'These are unfollowed but you keep the username.',
+  nfTitle:'Choose or create folder',nfExistingLbl:'Existing folders',nfOrTxt:'or create new',nfNewLbl:'New folder',
+  nfCancel:'Cancel',nfConfirm:'Add',nfPlaceholder:'New folder name...',
+  addedToFolder:'Added to folder',removedFromFolder:'Removed from folder',folderCreated:'Folder created',
+  milestone:'🎉 New milestone!',mileSub:'You now follow under',
+  autoWLLabel:'Folder → WL',autoWLOn:'Folder → WL on',autoWLOff:'Folder → WL off',
+  watchUnwatch:'Remove',
+};
+let T=T_DA;
+
+// ── Milestones ─────────────────────────────────────────────────────────────
+const MILESTONES=[5000,4000,3000,2000,1500,1000,900,800,700,600,500,400,300,200,100,50,10];
+let lastMilestone=null;
+function checkMilestone(cur){
+  if(followCount===''||cur===null)return;
+  for(const m of MILESTONES){if(cur<m){if(lastMilestone!==m){lastMilestone=m;showToast(T.milestone,T.mileSub+' '+m+'!',3500);}return;}}
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+const parseList=t=>t.split(/\r?\n/).map(x=>x.trim().toLowerCase().replace(/^@/,'')).filter(x=>/^[a-z0-9._]+$/.test(x));
+function getUserFolder(u){for(const [n,s] of folders)if(s.has(u))return n;return null;}
+function getUnfollowedCount(){return unfollowers.filter(u=>checked.has(u)&&!whitelisted.has(u)&&!skipped.has(u)).length;}
+function getActualRemaining(){return unfollowers.filter(u=>!checked.has(u)&&!whitelisted.has(u)&&!skipped.has(u)).length;}
+function getExportable(includeWL){
+  return unfollowers.filter(u=>{
+    if(skipped.has(u))return false;
+    if(checked.has(u)&&!whitelisted.has(u))return false;
+    if(!includeWL&&whitelisted.has(u))return false;
+    return true;
+  });
+}
+function getSorted(arr){
+  const a=[...arr];
+  if(sortMode==='za')return a.sort((x,y)=>y.localeCompare(x,undefined,{sensitivity:'base'}));
+  if(sortMode==='pending')return[...a.filter(u=>!checked.has(u)&&!whitelisted.has(u)&&!skipped.has(u)),...a.filter(u=>whitelisted.has(u)),...a.filter(u=>watched.has(u)),...a.filter(u=>skipped.has(u)),...a.filter(u=>checked.has(u)&&!whitelisted.has(u)&&!skipped.has(u))];
+  return a.sort((x,y)=>x.localeCompare(y,undefined,{sensitivity:'base'}));
+}
+function getVisible(){
+  return getSorted(unfollowers.filter(u=>{
+    // watched users always pass filter unless specifically filtering for another category that excludes them
+    const isWatch=watched.has(u);
+    if(filterMode==='watch') return isWatch && (!searchQ||u.includes(searchQ)) && (!activeFolderFilter||folders.get(activeFolderFilter)?.has(u));
+    // in other filter modes, watched users who are also done/checked remain visible (don't hide them)
+    if(filterMode==='pending'&&((!isWatch&&checked.has(u))||whitelisted.has(u)||skipped.has(u)))return false;
+    if(filterMode==='done'&&(!checked.has(u)||whitelisted.has(u)||skipped.has(u)))return false;
+    if(filterMode==='wl'&&!whitelisted.has(u))return false;
+    if(filterMode==='skip'&&!skipped.has(u))return false;
+    if(activeFolderFilter&&!folders.get(activeFolderFilter)?.has(u))return false;
+    if(searchQ&&!u.includes(searchQ))return false;
+    return true;
+  }));
+}
+
+// ── Toast ──────────────────────────────────────────────────────────────────
+function showToast(msg,sub='',dur=2200){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  const s=document.getElementById('toastSub');s.textContent=sub;s.style.display=sub?'block':'none';
+  t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+// ── Confetti ───────────────────────────────────────────────────────────────
+function burst(){confetti({particleCount:150,spread:100,origin:{y:0.5},colors:['#f58529','#dd2a7b','#8134af','#515bd4'],scalar:0.9});}
+function smallBurst(){confetti({particleCount:35,spread:55,origin:{y:0.65},scalar:0.7,colors:['#f58529','#dd2a7b','#8134af']});}
+function milestoneBurst(){confetti({particleCount:200,spread:120,origin:{y:0.5},colors:['#ffd166','#f58529','#dd2a7b','#515bd4'],scalar:1.1});}
+
+// ── Auto-WL toggle ─────────────────────────────────────────────────────────
+document.getElementById('autoWLToggle').addEventListener('click',()=>{
+  autoWLOnFolder=!autoWLOnFolder;
+  const btn=document.getElementById('autoWLToggle');
+  btn.classList.toggle('active',autoWLOnFolder);
+  showToast(autoWLOnFolder?T.autoWLOn:T.autoWLOff);
+});
+
+// ── Export ─────────────────────────────────────────────────────────────────
+function doExport(includeWL){
+  // Export ALL users (including skipped/done) so full state can be restored on import
+  const lines=unfollowers.map(u=>{
+    if(skipped.has(u)&&!includeWL) return null; // still include skipped so state is preserved
+    const fn=getUserFolder(u);
+    const flags=[
+      whitelisted.has(u)?'★':'',
+      skipped.has(u)?'?':'',
+      checked.has(u)&&!whitelisted.has(u)&&!skipped.has(u)?'✓':'',
+      watched.has(u)?`👁[${watched.get(u).date}]`:'',
+      fn?`📁[${fn}]`:'',
+    ].filter(Boolean).join(' ');
+    return flags ? flags+' '+u : u;
+  }).filter(l=>l!==null);
+  // Prepend settings line
+  lines.unshift('#settings autoWL='+autoWLOnFolder);
+  const blob=new Blob([lines.join('\n')],{type:'text/plain'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=todayFileStr()+'.txt';
+  a.click();showToast(T.exported);
+}
+
+// ── Folder picker modal ────────────────────────────────────────────────────
+function openNewFolderModal(username){
+  pendingFolderUser=username;nfSelectedFolder=null;
+  document.getElementById('nfTitle').textContent=T.nfTitle;
+  document.getElementById('nfSub').textContent=username?`@${username}`:'';
+  document.getElementById('nfInput').value='';
+  document.getElementById('nfInput').placeholder=T.nfPlaceholder;
+  document.getElementById('nfCancel').textContent=T.nfCancel;
+  document.getElementById('nfConfirm').textContent=T.nfConfirm;
+  document.getElementById('nfExistingLbl').textContent=T.nfExistingLbl;
+  document.getElementById('nfOrTxt').textContent=T.nfOrTxt;
+  document.getElementById('nfNewLbl').textContent=T.nfNewLbl;
+  renderModalFolders();
+  document.getElementById('nfExistingWrap').style.display=folders.size>0?'':'none';
+  document.getElementById('nfModal').classList.add('open');
+  setTimeout(()=>document.getElementById('nfInput').focus(),50);
+}
+function renderModalFolders(){
+  const list=document.getElementById('nfExisting');list.innerHTML='';
+  for(const [name,set] of folders){
+    const row=document.createElement('div');
+    row.className='nf-folder-row'+(nfSelectedFolder===name?' selected':'');
+    row.dataset.pick=name;
+    row.innerHTML=`<span class="nf-folder-icon">📁</span><span class="nf-folder-name">${name}</span><span class="nf-folder-count">${set.size}</span>`;
+    row.addEventListener('click',()=>{
+      nfSelectedFolder=nfSelectedFolder===name?null:name;
+      document.querySelectorAll('.nf-folder-row').forEach(r=>r.classList.toggle('selected',r.dataset.pick===nfSelectedFolder));
+      if(nfSelectedFolder)document.getElementById('nfInput').value='';
+    });
+    list.appendChild(row);
+  }
+}
+function closeNFModal(){document.getElementById('nfModal').classList.remove('open');pendingFolderUser=null;nfSelectedFolder=null;}
+document.getElementById('nfCancel').addEventListener('click',closeNFModal);
+document.getElementById('nfModal').addEventListener('click',e=>{if(e.target===document.getElementById('nfModal'))closeNFModal();});
+document.getElementById('nfInput').addEventListener('input',()=>{
+  if(document.getElementById('nfInput').value.trim()){
+    nfSelectedFolder=null;
+    document.querySelectorAll('.nf-folder-row').forEach(r=>r.classList.remove('selected'));
+  }
+});
+document.getElementById('nfConfirm').addEventListener('click',()=>{
+  const newName=document.getElementById('nfInput').value.trim();
+  const targetFolder=nfSelectedFolder||newName;
+  if(!targetFolder)return;
+  if(!folders.has(targetFolder))folders.set(targetFolder,new Set());
+  lastUsedFolder=targetFolder;
+  if(pendingFolderUser){
+    for(const s of folders.values())s.delete(pendingFolderUser);
+    folders.get(targetFolder).add(pendingFolderUser);
+    if(autoWLOnFolder)whitelisted.add(pendingFolderUser);
+    showToast('📁 '+targetFolder,nfSelectedFolder?T.addedToFolder:T.folderCreated);
+  }
+  closeNFModal();updateList();updateStats();renderFolderPanel();
+});
+document.getElementById('nfInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter')document.getElementById('nfConfirm').click();
+  if(e.key==='Escape')closeNFModal();
+});
+
+// ── Quick folder add ───────────────────────────────────────────────────────
+function quickAddToFolder(username){
+  if(!lastUsedFolder||!folders.has(lastUsedFolder)){openNewFolderModal(username);return;}
+  for(const s of folders.values())s.delete(username);
+  folders.get(lastUsedFolder).add(username);
+  if(autoWLOnFolder)whitelisted.add(username);
+  showToast('📁 '+lastUsedFolder,T.addedToFolder);
+  updateList();updateStats();renderFolderPanel();
+}
+
+// ── Icons ──────────────────────────────────────────────────────────────────
+const igSVG=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor" stroke="none"/></svg>`;
+const cpSVG=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>`;
+const starSVG=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>`;
+const starFillSVG=`<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>`;
+const skipSVG=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" stroke-linecap="round"/><line x1="12" y1="17" x2="12.01" y2="17" stroke-linecap="round" stroke-width="2.5"/></svg>`;
+const eyeSVG=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+const eyeOffSVG=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+
+// ── Row HTML ───────────────────────────────────────────────────────────────
+function rowHTML(u){
+  const done=checked.has(u)&&!whitelisted.has(u)&&!skipped.has(u);
+  const isWL=whitelisted.has(u),isSkip=skipped.has(u),isWatch=watched.has(u);
+  const folderName=getUserFolder(u);
+  const idx=unfollowers.indexOf(u)+1;
+  const initials=u.replace(/[^a-z]/gi,'').slice(0,2).toUpperCase()||'??';
+  const avClass=isSkip?'skip-av':isWatch?'watch-av':isWL?'wl-av':folderName?'fd-av':'';
+  const rowClass=[
+    done&&!isWatch?'done':'',
+    isWL&&!done?'whitelisted':'',
+    isSkip?'skipped':'',
+    isWatch?'watched':'',
+    done&&isWatch?'done':'',
+    folderName&&!isSkip?'in-folder':''
+  ].filter(Boolean).join(' ');
+
+  let fdStrip='';
+  if(!isSkip){
+    if(folderName){
+      fdStrip=`<div class="fd-strip" style="opacity:0;transition:opacity 0.15s" data-fdstrip>
+        <button class="fd-remove" data-fdremove="${u}" title="Fjern fra ${folderName}">✕ ${folderName}</button>
+        <button class="fd-new" data-fdnew="${u}">${T.folderNew}</button>
+      </div>`;
+    } else {
+      const ql=lastUsedFolder&&folders.has(lastUsedFolder)?`${T.folderQuick} ${lastUsedFolder}`:'';
+      fdStrip=`<div class="fd-strip" style="opacity:0;transition:opacity 0.15s" data-fdstrip>
+        ${ql?`<button class="fd-quick" data-fdquick="${u}">${ql}</button>`:''}
+        <button class="fd-new" data-fdnew="${u}">${T.folderNew}</button>
+      </div>`;
+    }
+  }
+
+  const skipTip=T.skipTooltip.replace(/\n/g,'<br>');
+  const watchTip=T.watchTooltip.replace(/\n/g,'<br>');
+
+  return `<div class="user-row ${rowClass}" data-row="${u}">
+    <span class="user-idx">${idx}</span>
+    <div class="avatar ${avClass}">${initials}</div>
+    <span class="uname">@${u}</span>
+    <div class="tag-row">
+      ${isWL?`<span class="badge wl-badge">⭐</span>`:''}
+      ${isSkip?`<span class="badge skip-badge">? skip</span>`:''}
+      ${isWatch?`<span class="badge watch-badge">👁</span>`:''}
+      ${folderName&&!isSkip?`<span class="badge folder-badge" title="${folderName}">📁 ${folderName}</span>`:''}
+    </div>
+    ${fdStrip}
+    <div class="row-actions">
+      ${!isSkip?`<button class="icon-btn ${isWL?'wl-on':''}" title="${isWL?T.wlRemove:T.wlAdd}" data-wl="${u}">${isWL?starFillSVG:starSVG}</button>`:''}
+      <div class="skip-tooltip">
+        <button class="icon-btn ${isSkip?'skip-on':''}" title="${isSkip?T.skipRemove:T.skipAdd}" data-skip="${u}">${skipSVG}</button>
+        <div class="tt">${isSkip?T.skipRemove:skipTip}</div>
+      </div>
+      ${!isSkip?`<div class="skip-tooltip">
+        <button class="icon-btn ${isWatch?'watch-on':''}" title="${isWatch?T.watchRemove:T.watchAdd}" data-watch="${u}">${isWatch?eyeOffSVG:eyeSVG}</button>
+        <div class="tt">${isWatch?T.watchRemove:watchTip}</div>
+      </div>`:''}
+      ${!isSkip?`<button class="icon-btn" title="${T.open}" data-ig="${u}">${igSVG}</button>`:''}
+      ${!isSkip?`<button class="icon-btn" title="${T.copy}" data-cp="${u}">${cpSVG}</button>`:''}
+    </div>
+    <input type="checkbox" class="cb" data-u="${u}" ${done?'checked':''} ${(isWL||isSkip)?'disabled':''} style="${(isWL||isSkip)?'opacity:0.2;cursor:not-allowed':''}">
+  </div>`;
+}
+
+function bindRowHover(){
+  document.querySelectorAll('[data-row]').forEach(row=>{
+    const strip=row.querySelector('[data-fdstrip]');
+    if(!strip)return;
+    row.addEventListener('mouseenter',()=>strip.style.opacity='1');
+    row.addEventListener('mouseleave',()=>strip.style.opacity='0');
+  });
+}
+
+// ── Folder panel ───────────────────────────────────────────────────────────
+function renderFolderPanel(){
+  const el=document.getElementById('folderPanel');if(!el)return;
+  if(folders.size===0){el.style.display='none';return;}
+  el.style.display='';
+  let chips='';
+  for(const [name,set] of folders)chips+=`<button class="folder-chip ${activeFolderFilter===name?'active-chip':''}" data-chip="${name}">📁 ${name} <span class="folder-chip-count">${set.size}</span></button>`;
+  document.getElementById('folderChips').innerHTML=chips;
+  document.querySelectorAll('[data-chip]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      activeFolderFilter=activeFolderFilter===btn.dataset.chip?null:btn.dataset.chip;
+      renderFolderPanel();updateList();updateStats();
+    });
+  });
+}
+
+// ── Watch panel ────────────────────────────────────────────────────────────
+function renderWatchPanel(){
+  const el=document.getElementById('watchPanel');if(!el)return;
+  if(watched.size===0){el.style.display='none';return;}
+  el.style.display='';
+  document.getElementById('watchPanelTitle').textContent=T.watchPanelTitle;
+  document.getElementById('watchPanelSub').textContent=T.watchPanelSub;
+  const list=document.getElementById('watchList');
+  list.innerHTML=[...watched.entries()].map(([u,{date}])=>`
+    <div class="watch-row">
+      <span style="font-size:12px">👁</span>
+      <span class="wname">@${u}</span>
+      <span class="wdate">${date}</span>
+      <button class="watch-unwatch" data-unwatchpanel="${u}">${T.watchUnwatch}</button>
+    </div>`).join('');
+}
+
+// ── Full render ────────────────────────────────────────────────────────────
+function render(){
+  const el=document.getElementById('results');
+  const doneCount=getUnfollowedCount(),remaining=getActualRemaining();
+  const wlCount=whitelisted.size,skipCount=skipped.size,watchCount=watched.size;
+  const nonWLTotal=unfollowers.length-wlCount-skipCount;
+  const pct=nonWLTotal>0?Math.round(doneCount/nonWLTotal*100):0;
+  const fcVal=followCount!==''?Math.max(Number(followCount)-doneCount,0):null;
+  const visible=getVisible();
+  const listHtml=visible.length===0
+    ?`<div class="empty-state" style="padding:1.5rem"><div class="empty-sub">${T.noMatch}</div></div>`
+    :visible.map(rowHTML).join('');
+
+  el.innerHTML=unfollowers.length===0?`<div class="glass"><div class="empty-state"><div class="empty-icon">✓</div><div class="empty-title">${T.noResults}</div><div class="empty-sub">${T.noResultsSub}</div></div></div><div class="re-scan" id="rescanBtn">${T.rescanTxt}</div>`:
+  `<div class="stats-row">
+    <div class="stat-card"><div class="stat-n">${unfollowers.length}</div><div class="stat-l">${T.statAll}</div></div>
+    <div class="stat-card hl"><div class="stat-n grad">${doneCount}</div><div class="stat-l">${T.statDone}</div></div>
+    <div class="stat-card"><div class="stat-n">${remaining}</div><div class="stat-l">${T.statLeft}</div></div>
+    <div class="stat-card wl-card"><div class="stat-n wl-grad">${wlCount}</div><div class="stat-l">${T.statWL}</div></div>
+    <div class="stat-card skip-card"><div class="stat-n skip-grad">${skipCount}</div><div class="stat-l">${T.statSkip}</div></div>
+    <div class="stat-card watch-card"><div class="stat-n watch-grad">${watchCount}</div><div class="stat-l">${T.statWatch}</div></div>
+  </div>
+  <div class="prog-wrap"><div class="prog-fill" style="width:${pct}%"></div></div>
+  <div class="prog-pct" id="progPct">${pct}% unfollowed${fcVal!==null?' · '+fcVal+' '+T.statLeft.toLowerCase():''}</div>
+  <!-- Watch panel -->
+  <div id="watchPanel" class="watch-panel" style="display:none">
+    <div class="watch-panel-header">
+      <span class="watch-panel-title" id="watchPanelTitle">${T.watchPanelTitle}</span>
+    </div>
+    <div class="watch-panel-sub" id="watchPanelSub">${T.watchPanelSub}</div>
+    <div class="watch-list" id="watchList"></div>
+  </div>
+  <!-- Folder panel -->
+  <div class="folder-panel" id="folderPanel" style="display:none">
+    <div class="folder-panel-header"><span class="folder-panel-title">${T.foldersLabel}</span></div>
+    <div class="folder-chips" id="folderChips"></div>
+  </div>
+  <div class="glass" id="mainGlass">
+    <div class="controls">
+      <button class="filter-btn ${filterMode==='all'&&!activeFolderFilter?'on':''}" data-f="all">${T.filterAll} ${unfollowers.length}</button>
+      <button class="filter-btn ${filterMode==='pending'?'on':''}" data-f="pending">${T.filterPending} ${remaining}</button>
+      <button class="filter-btn ${filterMode==='done'?'on':''}" data-f="done">${T.filterDone} ${doneCount}</button>
+      <button class="filter-btn wl-filter ${filterMode==='wl'?'on':''}" data-f="wl">${T.filterWL} ${wlCount}</button>
+      <button class="filter-btn skip-filter ${filterMode==='skip'?'on':''}" data-f="skip">${T.filterSkip} ${skipCount}</button>
+      <button class="filter-btn watch-filter ${filterMode==='watch'?'on':''}" data-f="watch">${T.filterWatch} ${watchCount}</button>
+      <div class="search-box">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input class="search-in" id="searchIn" placeholder="${T.search}" autocomplete="off">
+      </div>
+    </div>
+    <div class="sort-row">
+      <span class="sort-lbl">${T.sortLbl}</span>
+      <button class="sort-btn ${sortMode==='az'?'on':''}" data-s="az">${T.sortAZ}</button>
+      <button class="sort-btn ${sortMode==='za'?'on':''}" data-s="za">${T.sortZA}</button>
+      <button class="sort-btn ${sortMode==='pending'?'on':''}" data-s="pending">${T.sortPending}</button>
+    </div>
+    <div class="list-wrap" id="listWrap">${listHtml}</div>
+    <div class="fc-row">
+      <label>${T.followLbl}</label>
+      <input type="number" min="0" class="fc-in" id="fcIn" placeholder="fx. 532">
+    </div>
+    <div class="action-row">
+      <button class="act-btn danger" id="clrBtn">${T.clearDone}</button>
+      <div class="export-wrap" id="exportWrap">
+        <button class="act-btn" id="exportBtn">⬇ ${lang==='da'?'Eksportér':'Export'} ▾</button>
+        <div class="export-drop" id="exportDrop">
+          <button class="exp-opt" data-exp="all">${T.exportAll}</button>
+          <button class="exp-opt" data-exp="nowl">${T.exportNoWL}</button>
+        </div>
+      </div>
+      <button class="act-btn primary" id="copyAllBtn">${T.copyAll}</button>
+    </div>
+  </div>
+  <div class="re-scan" id="rescanBtn">${T.rescanTxt}</div>`;
+
+  attachListeners();renderFolderPanel();renderWatchPanel();bindRowHover();
+}
+
+// ── Attach listeners ───────────────────────────────────────────────────────
+function attachListeners(){
+  const searchIn=document.getElementById('searchIn');
+  if(searchIn){searchIn.value=searchQ;searchIn.addEventListener('input',e=>{searchQ=e.target.value.toLowerCase();updateList();});}
+  const fcIn=document.getElementById('fcIn');
+  if(fcIn){
+    fcIn.value=followCount;
+    fcIn.addEventListener('input',e=>{
+      followCount=e.target.value;
+      const fcVal=followCount!==''?Math.max(Number(followCount)-getUnfollowedCount(),0):null;
+      updateStats();checkMilestone(fcVal);
+    });
+  }
+  const exportBtn=document.getElementById('exportBtn'),exportDrop=document.getElementById('exportDrop');
+  if(exportBtn&&exportDrop){
+    exportBtn.addEventListener('click',e=>{e.stopPropagation();exportDrop.classList.toggle('open');});
+    document.addEventListener('click',()=>exportDrop?.classList.remove('open'),{once:true});
+    exportDrop.addEventListener('click',e=>{const o=e.target.closest('[data-exp]');if(o){doExport(o.dataset.exp==='all');exportDrop.classList.remove('open');}});
+  }
+
+  // Watch panel unwatch buttons
+  document.getElementById('watchPanel')?.addEventListener('click',e=>{
+    const uw=e.target.closest('[data-unwatchpanel]');
+    if(uw){watched.delete(uw.dataset.unwatchpanel);updateStats();updateList();renderWatchPanel();}
+  });
+
+  const glass=document.getElementById('mainGlass');
+  if(glass){
+    glass.addEventListener('change',e=>{
+      if(e.target.matches('.cb')&&!e.target.disabled){
+        const u=e.target.dataset.u;
+        if(checked.has(u)){checked.delete(u);}else{
+          checked.add(u);smallBurst();
+          const fcVal=followCount!==''?Math.max(Number(followCount)-getUnfollowedCount(),0):null;
+          if(fcVal!==null){
+            for(const m of MILESTONES){if((fcVal+1)>=m&&fcVal<m&&lastMilestone!==m){lastMilestone=m;milestoneBurst();showToast(T.milestone,T.mileSub+' '+m+'! 🎊',4000);break;}}
+          }
+        }
+        updateStats();updateList();renderWatchPanel();
+      }
+    });
+    glass.addEventListener('click',e=>{
+      const fb=e.target.closest('[data-f]');if(fb){filterMode=fb.dataset.f;activeFolderFilter=null;render();return;}
+      const sb=e.target.closest('[data-s]');if(sb){sortMode=sb.dataset.s;render();return;}
+      const wl=e.target.closest('[data-wl]');if(wl){
+        const u=wl.dataset.wl;
+        if(whitelisted.has(u))whitelisted.delete(u);else{whitelisted.add(u);checked.delete(u);}
+        updateStats();updateList();return;
+      }
+      const sk=e.target.closest('[data-skip]');if(sk){
+        const u=sk.dataset.skip;
+        if(skipped.has(u))skipped.delete(u);else{skipped.add(u);checked.delete(u);whitelisted.delete(u);}
+        updateStats();updateList();return;
+      }
+      const wa=e.target.closest('[data-watch]');if(wa){
+        const u=wa.dataset.watch;
+        if(watched.has(u))watched.delete(u);else watched.set(u,{date:todayStr()});
+        updateStats();updateList();renderWatchPanel();return;
+      }
+      const ig=e.target.closest('[data-ig]');if(ig){window.open('https://instagram.com/'+ig.dataset.ig,'_blank');return;}
+      const cp=e.target.closest('[data-cp]');if(cp){navigator.clipboard.writeText(cp.dataset.cp).then(()=>showToast(T.copied)).catch(()=>{});return;}
+      const fq=e.target.closest('[data-fdquick]');if(fq){quickAddToFolder(fq.dataset.fdquick);return;}
+      const fn=e.target.closest('[data-fdnew]');if(fn){openNewFolderModal(fn.dataset.fdnew);return;}
+      const fr=e.target.closest('[data-fdremove]');if(fr){
+        const u=fr.dataset.fdremove;
+        for(const s of folders.values())s.delete(u);
+        showToast(T.removedFromFolder);updateList();updateStats();renderFolderPanel();return;
+      }
+    });
+  }
+  document.getElementById('clrBtn')?.addEventListener('click',()=>{checked=new Set();render();});
+  document.getElementById('copyAllBtn')?.addEventListener('click',()=>{
+    const list=getExportable(true);
+    navigator.clipboard.writeText(list.join('\n')).then(()=>showToast(T.listCopied)).catch(()=>{});
+  });
+  document.getElementById('rescanBtn')?.addEventListener('click',()=>{
+    document.getElementById('results').style.display='none';
+    unfollowers=[];checked=new Set();whitelisted=new Set();skipped=new Set();watched=new Map();folders=new Map();activeFolderFilter=null;lastUsedFolder=null;
+    document.getElementById('followingTA').value='';document.getElementById('followersTA').value='';
+    countTA();window.scrollTo({top:0,behavior:'smooth'});
+  });
+}
+
+// ── Partial updates ────────────────────────────────────────────────────────
+function updateStats(){
+  const doneCount=getUnfollowedCount(),remaining=getActualRemaining(),wlCount=whitelisted.size,skipCount=skipped.size,watchCount=watched.size;
+  const nonWLTotal=unfollowers.length-wlCount-skipCount;
+  const pct=nonWLTotal>0?Math.round(doneCount/nonWLTotal*100):0;
+  const fcVal=followCount!==''?Math.max(Number(followCount)-doneCount,0):null;
+  const cards=document.querySelectorAll('.stat-n');
+  if(cards.length>=6){cards[0].textContent=unfollowers.length;cards[1].textContent=doneCount;cards[2].textContent=remaining;cards[3].textContent=wlCount;cards[4].textContent=skipCount;cards[5].textContent=watchCount;}
+  const fill=document.querySelector('.prog-fill');if(fill)fill.style.width=pct+'%';
+  const pctEl=document.getElementById('progPct');if(pctEl)pctEl.textContent=pct+'% unfollowed'+(fcVal!==null?' · '+fcVal+' '+T.statLeft.toLowerCase():'');
+  document.querySelectorAll('.filter-btn').forEach(b=>{
+    if(b.dataset.f==='all')b.textContent=T.filterAll+' '+unfollowers.length;
+    if(b.dataset.f==='pending')b.textContent=T.filterPending+' '+remaining;
+    if(b.dataset.f==='done')b.textContent=T.filterDone+' '+doneCount;
+    if(b.dataset.f==='wl')b.textContent=T.filterWL+' '+wlCount;
+    if(b.dataset.f==='skip')b.textContent=T.filterSkip+' '+skipCount;
+    if(b.dataset.f==='watch')b.textContent=T.filterWatch+' '+watchCount;
+    const base='filter-btn'+(b.dataset.f==='wl'?' wl-filter':b.dataset.f==='skip'?' skip-filter':b.dataset.f==='watch'?' watch-filter':'');
+    b.className=base+(b.dataset.f===filterMode?' on':'');
+  });
+}
+function updateList(){
+  const wrap=document.getElementById('listWrap');if(!wrap)return;
+  const visible=getVisible();
+  wrap.innerHTML=visible.length===0
+    ?`<div class="empty-state" style="padding:1.5rem"><div class="empty-sub">${T.noMatch}</div></div>`
+    :visible.map(rowHTML).join('');
+  bindRowHover();
+}
+
+// ── Top-level wiring ───────────────────────────────────────────────────────
+document.getElementById('followingTA').addEventListener('input',countTA);
+document.getElementById('followersTA').addEventListener('input',countTA);
+function countTA(){
+  const f=parseList(document.getElementById('followingTA').value).length;
+  const r=parseList(document.getElementById('followersTA').value).length;
+  const fb=document.getElementById('followingCount'),rb=document.getElementById('followersCount');
+  if(fb){fb.textContent=f;fb.className='count-badge'+(f?' live':'');}
+  if(rb){rb.textContent=r;rb.className='count-badge'+(r?' live':'');}
+}
+document.getElementById('themeBtn').addEventListener('click',()=>{
+  theme=theme==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',theme);
+  document.getElementById('themeBtn').textContent=theme==='dark'?'🌙':'☀️';
+});
+document.getElementById('langBtn').addEventListener('click',()=>{
+  lang=lang==='da'?'en':'da';T=lang==='da'?T_DA:T_EN;
+  document.getElementById('langBtn').textContent=lang==='da'?'EN':'DA';
+  document.getElementById('autoWLLabel').textContent=T.autoWLLabel;
+  if(document.getElementById('results').style.display!=='none')render();
+  else{
+    const fl=parseList(document.getElementById('followingTA').value).length;
+    const rl=parseList(document.getElementById('followersTA').value).length;
+    document.getElementById('lbl1').innerHTML=T.lbl1+` <span class="count-badge ${fl?'live':''}" id="followingCount">${fl}</span>`;
+    document.getElementById('lbl2').innerHTML=T.lbl2+` <span class="count-badge ${rl?'live':''}" id="followersCount">${rl}</span>`;
+    document.getElementById('heroSub').textContent=T.heroSub;
+    document.getElementById('orTxt').textContent=T.or;
+    document.getElementById('uploadTxt').textContent=T.upload;
+    document.getElementById('runBtn').textContent=T.run;
+  }
+});
+document.getElementById('runBtn').addEventListener('click',()=>{
+  const following=parseList(document.getElementById('followingTA').value);
+  const followersSet=new Set(parseList(document.getElementById('followersTA').value));
+  unfollowers=following.filter(u=>!followersSet.has(u)).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
+  checked=new Set();whitelisted=new Set();skipped=new Set();watched=new Map();folders=new Map();
+  filterMode='all';searchQ='';sortMode='az';activeFolderFilter=null;lastUsedFolder=null;lastMilestone=null;
+  const r=document.getElementById('results');r.style.display='block';r.style.animation='none';
+  requestAnimationFrame(()=>{r.style.animation='';render();});
+  if(unfollowers.length>0)burst();
+});
+document.getElementById('fileIn').addEventListener('change',async e=>{
+  const file=e.target.files[0];if(!file)return;
+  const raw=(await file.text()).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  unfollowers=[];whitelisted=new Set();skipped=new Set();watched=new Map();folders=new Map();checked=new Set();
+
+  for(const line of raw){
+    // Settings line
+    if(line.startsWith('#settings')){
+      const awl=line.match(/autoWL=(true|false)/);
+      if(awl){autoWLOnFolder=awl[1]==='true';document.getElementById('autoWLToggle').classList.toggle('active',autoWLOnFolder);}
+      continue;
+    }
+    // Parse flags prefix then username at end
+    // Format: [flags...] username  — username is always the last token with no special prefix
+    let rest=line;
+    let isWL=false,isSkip=false,isDone=false,isW=false,watchDate=todayStr(),fn=null;
+
+    // ★ whitelist
+    if(rest.includes('★')){isWL=true;rest=rest.replace('★','').trim();}
+    // ? skip
+    if(/(?:^|\s)\?(?:\s|$)/.test(rest)){isSkip=true;rest=rest.replace(/(?:^|\s)\?(?:\s|$)/,' ').trim();}
+    // ✓ done/checked
+    if(rest.includes('✓')){isDone=true;rest=rest.replace('✓','').trim();}
+    // 👁[date] watch
+    const wm=rest.match(/👁\[([^\]]+)\]/);
+    if(wm){isW=true;watchDate=wm[1];rest=rest.replace(wm[0],'').trim();}
+    // 📁[name] folder
+    const fm=rest.match(/📁\[([^\]]+)\]/);
+    if(fm){fn=fm[1];rest=rest.replace(fm[0],'').trim();}
+
+    const u=rest.toLowerCase().replace(/^@/,'').trim();
+    if(!u||!/^[a-z0-9._]+$/.test(u))continue;
+
+    unfollowers.push(u);
+    if(isWL)whitelisted.add(u);
+    if(isSkip)skipped.add(u);
+    if(isDone)checked.add(u);
+    if(isW)watched.set(u,{date:watchDate});
+    if(fn){if(!folders.has(fn))folders.set(fn,new Set());folders.get(fn).add(u);}
+  }
+
+  filterMode='all';searchQ='';activeFolderFilter=null;lastMilestone=null;
+  document.getElementById('results').style.display='block';render();e.target.value='';
+});
+</script>
+</body>
+</html>
